@@ -1,11 +1,11 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { execute, query, queryOne } from '../../config/db';
-import { authenticate } from '../../middleware/auth';
+import { authenticate, authorizeAdmin } from '../../middleware/auth';
 import { asyncHandler, HttpError, pagination, parseId } from '../../utils/http';
 
 const router = Router();
-router.use(authenticate);
+router.use(authenticate, authorizeAdmin);
 
 const STATUSES = ['new', 'contacted', 'confirmed', 'cancelled'] as const;
 const TYPES = ['corporate', 'bootcamp'] as const;
@@ -22,10 +22,10 @@ router.get(
               COALESCE(SUM(status = 'cancelled'), 0) AS cancelled_count,
               COALESCE(SUM(program_type = 'corporate'), 0) AS corporate_count,
               COALESCE(SUM(program_type = 'bootcamp'), 0) AS bootcamp_count
-       FROM registrations`
+       FROM academy_registrations`
     );
     const [prog] = await query<any>(
-      `SELECT COUNT(*) AS total, COALESCE(SUM(is_active = 1), 0) AS active FROM programs`
+      `SELECT COUNT(*) AS total, COALESCE(SUM(is_active = 1), 0) AS active FROM academy_programs`
     );
     res.json({
       data: {
@@ -73,25 +73,39 @@ router.get(
   asyncHandler(async (req, res) => {
     const { page, limit, offset } = pagination(req.query);
     const { w, params } = registrationFilters(req.query);
-    const [{ total }] = await query<{ total: number }>(`SELECT COUNT(*) AS total FROM registrations r ${w}`, params);
+    const [{ total }] = await query<{ total: number }>(
+      `SELECT COUNT(*) AS total FROM academy_registrations r ${w}`,
+      params
+    );
     const data = await query(
-      `SELECT r.* FROM registrations r ${w} ORDER BY r.created_at DESC, r.id DESC LIMIT ? OFFSET ?`,
+      `SELECT r.*,
+              p.price_per_hour,
+              p.price_offline,
+              p.price_online
+       FROM academy_registrations r
+       LEFT JOIN academy_programs p ON r.program_id = p.id
+       ${w}
+       ORDER BY r.created_at DESC, r.id DESC
+       LIMIT ? OFFSET ?`,
       [...params, limit, offset]
     );
     res.json({ data, meta: { page, limit, total, totalPages: Math.ceil(total / limit) } });
   })
 );
 
-const csvCell = (v: any) => {
-  const s = v == null ? '' : String(v);
-  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-};
-
-
 router.get(
   '/registrations/:id',
   asyncHandler(async (req, res) => {
-    const row = await queryOne('SELECT * FROM registrations WHERE id = ?', [parseId(req.params.id)]);
+    const row = await queryOne(
+      `SELECT r.*,
+              p.price_per_hour,
+              p.price_offline,
+              p.price_online
+       FROM academy_registrations r
+       LEFT JOIN academy_programs p ON r.program_id = p.id
+       WHERE r.id = ?`,
+      [parseId(req.params.id)]
+    );
     if (!row) throw new HttpError(404, 'Data pendaftar tidak ditemukan');
     res.json({ data: row });
   })
@@ -112,16 +126,24 @@ router.patch(
     if (d.status !== undefined) { sets.push('status = ?'); params.push(d.status); }
     if (d.adminNotes !== undefined) { sets.push('admin_notes = ?'); params.push(d.adminNotes || null); }
     if (!sets.length) throw new HttpError(400, 'Tidak ada data yang diubah');
-    const r = await execute(`UPDATE registrations SET ${sets.join(', ')} WHERE id = ?`, [...params, id]);
+    const r = await execute(`UPDATE academy_registrations SET ${sets.join(', ')} WHERE id = ?`, [...params, id]);
     if (!r.affectedRows) throw new HttpError(404, 'Data pendaftar tidak ditemukan');
-    res.json({ data: await queryOne('SELECT * FROM registrations WHERE id = ?', [id]) });
+    res.json({
+      data: await queryOne(
+        `SELECT r.*, p.price_per_hour, p.price_offline, p.price_online
+         FROM academy_registrations r
+         LEFT JOIN academy_programs p ON r.program_id = p.id
+         WHERE r.id = ?`,
+        [id]
+      ),
+    });
   })
 );
 
 router.delete(
   '/registrations/:id',
   asyncHandler(async (req, res) => {
-    const r = await execute('DELETE FROM registrations WHERE id = ?', [parseId(req.params.id)]);
+    const r = await execute('DELETE FROM academy_registrations WHERE id = ?', [parseId(req.params.id)]);
     if (!r.affectedRows) throw new HttpError(404, 'Data pendaftar tidak ditemukan');
     res.json({ message: 'Data pendaftar dihapus' });
   })
@@ -205,8 +227,8 @@ router.get(
     }
     const w = where.length ? `WHERE ${where.join(' AND ')}` : '';
     const data = await query(
-      `SELECT p.*, (SELECT COUNT(*) FROM registrations r WHERE r.program_id = p.id) AS total_registrations
-       FROM programs p ${w} ORDER BY p.type ASC, p.sort_order ASC, p.id ASC`,
+      `SELECT p.*, (SELECT COUNT(*) FROM academy_registrations r WHERE r.program_id = p.id) AS total_registrations
+       FROM academy_programs p ${w} ORDER BY p.type ASC, p.sort_order ASC, p.id ASC`,
       params
     );
     res.json({ data });
@@ -218,12 +240,12 @@ router.post(
   asyncHandler(async (req, res) => {
     const d = programSchema.parse(req.body);
     const r = await execute(
-      `INSERT INTO programs (type, category, name, description, duration_hours, price_per_hour,
+      `INSERT INTO academy_programs (type, category, name, description, duration_hours, price_per_hour,
          final_project_hours, price_offline, price_online, is_active, sort_order)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       programValues(d)
     );
-    res.status(201).json({ data: await queryOne('SELECT * FROM programs WHERE id = ?', [r.insertId]) });
+    res.status(201).json({ data: await queryOne('SELECT * FROM academy_programs WHERE id = ?', [r.insertId]) });
   })
 );
 
@@ -231,26 +253,24 @@ router.patch(
   '/programs/:id',
   asyncHandler(async (req, res) => {
     const id = parseId(req.params.id);
-    const existing = await queryOne<any>('SELECT * FROM programs WHERE id = ?', [id]);
+    const existing = await queryOne<any>('SELECT * FROM academy_programs WHERE id = ?', [id]);
     if (!existing) throw new HttpError(404, 'Program tidak ditemukan');
-    // gabungkan data lama + perubahan, lalu validasi ulang secara utuh
     const d = programSchema.parse({ ...rowToInput(existing), ...req.body });
     await execute(
-      `UPDATE programs SET type = ?, category = ?, name = ?, description = ?, duration_hours = ?,
+      `UPDATE academy_programs SET type = ?, category = ?, name = ?, description = ?, duration_hours = ?,
          price_per_hour = ?, final_project_hours = ?, price_offline = ?, price_online = ?,
          is_active = ?, sort_order = ?
        WHERE id = ?`,
       [...programValues(d), id]
     );
-    res.json({ data: await queryOne('SELECT * FROM programs WHERE id = ?', [id]) });
+    res.json({ data: await queryOne('SELECT * FROM academy_programs WHERE id = ?', [id]) });
   })
 );
 
-// Pendaftar lama tetap aman: nama program tersimpan di tabel registrations (program_name)
 router.delete(
   '/programs/:id',
   asyncHandler(async (req, res) => {
-    const r = await execute('DELETE FROM programs WHERE id = ?', [parseId(req.params.id)]);
+    const r = await execute('DELETE FROM academy_programs WHERE id = ?', [parseId(req.params.id)]);
     if (!r.affectedRows) throw new HttpError(404, 'Program tidak ditemukan');
     res.json({ message: 'Program dihapus' });
   })

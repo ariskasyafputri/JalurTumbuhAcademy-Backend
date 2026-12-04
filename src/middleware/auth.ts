@@ -10,7 +10,25 @@ export async function getUserById(userId: number): Promise<AuthUser | null> {
   return { id: u.id, name: u.name, email: u.email, role: u.role };
 }
 
-/** Semua endpoint /api/admin/* wajib lewat middleware ini (hanya akun admin yang punya login). */
+export interface AccountProfile {
+  fullName: string;
+  email: string;
+  phone: string | null;
+}
+
+/** Data profil dari akun Jalur Tumbuh: nama & email (users) + nomor WA (jobs_candidate_profiles) */
+export async function getProfile(userId: number): Promise<AccountProfile | null> {
+  const r = await queryOne<any>(
+    `SELECT u.name, u.email, p.phone
+     FROM users u
+     LEFT JOIN jobs_candidate_profiles p ON p.user_id = u.id
+     WHERE u.id = ?`,
+    [userId]
+  );
+  if (!r) return null;
+  return { fullName: r.name, email: r.email, phone: r.phone ? String(r.phone).trim() || null : null };
+}
+
 export async function authenticate(req: Request, _res: Response, next: NextFunction) {
   try {
     const header = req.headers.authorization;
@@ -28,4 +46,27 @@ export async function authenticate(req: Request, _res: Response, next: NextFunct
   } catch (e) {
     next(e);
   }
+}
+
+export async function optionalAuth(req: Request, _res: Response, next: NextFunction) {
+  try {
+    const header = req.headers.authorization;
+    if (header?.startsWith('Bearer ')) {
+      const id = Number(verifyToken(header.slice(7)).sub);
+      req.user = (await getUserById(id)) ?? undefined;
+    }
+    next();
+  } catch {
+    req.user = undefined;
+    next();
+  }
+}
+
+/** Membatasi akses khusus role admin dan super_admin untuk mengelola Academy */
+export function authorizeAdmin(req: Request, _res: Response, next: NextFunction) {
+  if (!req.user) return next(new HttpError(401, 'Silakan login terlebih dahulu'));
+  if (req.user.role !== 'admin' && req.user.role !== 'super_admin') {
+    return next(new HttpError(403, 'Akses ditolak: Hanya admin yang diizinkan'));
+  }
+  next();
 }

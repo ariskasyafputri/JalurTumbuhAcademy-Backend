@@ -31,6 +31,41 @@ router.get(
   })
 );
 
+router.get(
+  '/my-registrations',
+  authenticate,
+  asyncHandler(async (req, res) => {
+    const userId = req.user!.id;
+    const data = await query<any>(
+      `SELECT 
+        r.id,
+        r.user_id,
+        r.program_id,
+        COALESCE(p.name, r.program_name) AS program_name,
+        COALESCE(p.type, r.program_type) AS program_type,
+        r.full_name,
+        r.email,
+        r.phone,
+        r.referral_source,
+        r.participant_count,
+        r.mode,
+        r.notes,
+        r.estimated_total,
+        r.status,
+        r.admin_notes,
+        r.created_at,
+        r.updated_at
+      FROM academy_registrations r
+      LEFT JOIN academy_programs p ON r.program_id = p.id
+      WHERE r.user_id = ?
+      ORDER BY r.created_at DESC`,
+      [userId]
+    );
+
+    res.json({ data });
+  })
+);
+
 const optText = (max: number) =>
   z.preprocess(
     (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
@@ -78,7 +113,6 @@ router.post(
       estimatedTotal = mode === 'offline' ? program.price_offline : program.price_online;
     }
 
-    // Cegah double submit: akun + program yang sama dalam 24 jam terakhir
     const dup = await queryOne(
       `SELECT id FROM academy_registrations
        WHERE user_id = ? AND program_id = ? AND created_at > (NOW() - INTERVAL 1 DAY)`,
@@ -86,7 +120,6 @@ router.post(
     );
     if (dup) throw new HttpError(409, 'Kamu sudah mendaftar program ini. Tim kami akan segera menghubungi kamu.');
 
-    // Akun belum punya nomor WA -> simpan ke profil Jobs supaya pendaftaran berikutnya langsung terisi
     if (!profile.phone) {
       const existing = await queryOne<any>('SELECT id FROM jobs_candidate_profiles WHERE user_id = ?', [userId]);
       if (existing) await execute('UPDATE jobs_candidate_profiles SET phone = ? WHERE id = ?', [phone, existing.id]);

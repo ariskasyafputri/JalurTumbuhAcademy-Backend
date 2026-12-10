@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 04, 2026 at 10:42 AM
+-- Generation Time: Dec 08, 2026 at 10:20 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.0.30
 
@@ -49,7 +49,7 @@ CREATE TABLE `academy_programs` (
 --
 
 INSERT INTO `academy_programs` (`id`, `type`, `category`, `name`, `description`, `duration_hours`, `price_per_hour`, `final_project_hours`, `price_offline`, `price_online`, `is_active`, `sort_order`, `created_at`, `updated_at`) VALUES
-(1, 'corporate', 'Networking', 'Linux Complete', NULL, 32, 1200000, NULL, NULL, NULL, 1, 1, '2026-12-02 05:14:34', '2026-12-02 05:14:34'),
+(1, 'corporate', 'Networking', 'Linux Complete', NULL, 32, 1200000, NULL, NULL, NULL, 1, 1, '2026-12-02 05:14:34', '2026-12-08 09:13:08'),
 (2, 'corporate', 'Networking', 'Linux Security', NULL, 20, 1300000, NULL, NULL, NULL, 1, 2, '2026-12-02 05:14:34', '2026-12-02 05:14:34'),
 (3, 'corporate', 'Networking', 'Mikrotik', NULL, 28, 1200000, NULL, NULL, NULL, 1, 3, '2026-12-02 05:14:34', '2026-12-02 05:14:34'),
 (4, 'corporate', 'Programming', 'Web Complete', NULL, 40, 1200000, NULL, NULL, NULL, 1, 4, '2026-12-02 05:14:34', '2026-12-02 05:14:34'),
@@ -103,7 +103,29 @@ CREATE TABLE `academy_registrations` (
 --
 
 INSERT INTO `academy_registrations` (`id`, `user_id`, `program_id`, `program_name`, `program_type`, `full_name`, `email`, `phone`, `referral_source`, `participant_count`, `mode`, `notes`, `estimated_total`, `status`, `admin_notes`, `created_at`, `updated_at`) VALUES
-(2, 6, 18, 'Digital Marketing', 'bootcamp', 'Kandidat', 'kandidat@gmail.com', '0895384268920', 'TikTok', 1, 'online', NULL, 7000000, 'new', NULL, '2026-12-04 09:36:13', '2026-12-04 09:39:12');
+(4, 39, 1, 'Linux Complete', 'corporate', 'Ariska Indah', 'ariskasyafputri@gmail.com', '0895384268920', 'LinkedIn', 1, NULL, NULL, 38400000, 'new', NULL, '2026-12-08 09:09:29', '2026-12-08 09:09:29');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `email_verifications`
+--
+
+CREATE TABLE `email_verifications` (
+  `id` int(11) NOT NULL,
+  `email` varchar(160) NOT NULL,
+  `token` varchar(128) NOT NULL,
+  `expires_at` datetime NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `email_verifications`
+--
+
+INSERT INTO `email_verifications` (`id`, `email`, `token`, `expires_at`, `created_at`) VALUES
+(3, 'testing@gmail.com', 'e76fa115082711e33cfb1368034791fefee681572478de129d4ea8d80483a8d9', '2026-12-08 11:39:21', '2026-12-07 04:39:21'),
+(9, 'ariskaindah2003@gmail.com', 'd91da81486b91887062c10c46357ff0ed63bb90facc58360147eb519eecae51d', '2026-12-08 16:19:11', '2026-12-07 09:19:12');
 
 -- --------------------------------------------------------
 
@@ -128,7 +150,7 @@ CREATE TABLE `jobs_applications` (
 --
 
 INSERT INTO `jobs_applications` (`id`, `recruitment_id`, `candidate_id`, `cover_letter`, `cv_snapshot_path`, `status`, `notes`, `applied_at`, `updated_at`) VALUES
-(4, 5, 6, 'Yth', '/uploads/cv/cv-user-6-1796023403815.pdf', 'accepted', NULL, '2026-11-30 08:54:24', '2026-12-01 02:25:45');
+(7, 18, 39, '-', '/uploads/cv/cv-user-39-1796718376814-af693c3b.pdf', 'submitted', NULL, '2026-12-08 08:27:58', '2026-12-08 08:27:58');
 
 -- --------------------------------------------------------
 
@@ -176,13 +198,6 @@ CREATE TABLE `jobs_candidate_experiences` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Dumping data for table `jobs_candidate_experiences`
---
-
-INSERT INTO `jobs_candidate_experiences` (`id`, `user_id`, `job_title`, `company_name`, `employment_type`, `start_date`, `end_date`, `is_current`, `description`, `created_at`) VALUES
-(4, 6, 'Fullstack Developer', 'Self employed', 'Freelance', '2026-11-30', '2026-11-30', 0, 'Buat website', '2026-11-30 07:29:55');
-
 -- --------------------------------------------------------
 
 --
@@ -225,7 +240,8 @@ CREATE TABLE `jobs_candidate_profiles` (
 --
 
 INSERT INTO `jobs_candidate_profiles` (`id`, `user_id`, `phone`, `gender`, `birth_date`, `province_id`, `address`, `headline`, `summary`, `education_level`, `institution`, `major`, `graduation_year`, `additional_educations`, `certifications`, `certification_items`, `skills`, `portfolio_url`, `portfolio_path`, `portfolio_file_name`, `portfolio_items`, `linkedin_url`, `social_media_url`, `social_media_items`, `cv_path`, `photo_path`, `created_at`, `updated_at`) VALUES
-(2, 6, '0895384268920', 'Perempuan', '2003-12-31', '31', 'Sukahati', 'Bachelor of Informatics', 'Saya suka desain dan membuat website.', 'D4 / S1', 'Universitas Gunadarma', 'Informatika', '2026', '[]', NULL, '[]', 'Reacr', 'https://ariskaindahsyafputri.netlify.app/', NULL, NULL, '[{\"id\":\"a91e9c04-f528-4e94-9775-8e7d248f6759\",\"title\":\"Portfolio Ariska\",\"url\":\"https://ariskaindahsyafputri.netlify.app/\"}]', 'https://id.linkedin.com/in/ariskaindahsyafputri', 'https://id.linkedin.com/in/ariskaindahsyafputri', '[{\"platform\":\"LinkedIn\",\"url\":\"https://id.linkedin.com/in/ariskaindahsyafputri\"},{\"platform\":\"Instagram\",\"url\":\"https://id.linkedin.com/in/ariskaindahsyafputri\"}]', '/uploads/cv/cv-user-6-1796023403815.pdf', '/uploads/avatars/avatar-user-6-1796023387786.jpg', '2026-11-30 07:22:36', '2026-12-01 02:26:39');
+(27, 39, '0895384268920', 'Perempuan', '2003-12-31', '32', 'Jl Raya Sukahati', 'Fullstack Developer', 'Lulusan S1 Informatika', 'D4 / S1', 'Universitas Gunadarma', 'Informatika', '2026', '[]', NULL, '[]', 'Figma', NULL, NULL, NULL, '[]', NULL, NULL, '[]', '/uploads/cv/cv-user-39-1796718376814-af693c3b.pdf', NULL, '2026-12-08 06:40:45', '2026-12-08 08:27:43'),
+(29, 40, '0895384268920', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-12-08 09:07:07', '2026-12-08 09:07:07');
 
 -- --------------------------------------------------------
 
@@ -280,7 +296,7 @@ CREATE TABLE `jobs_companies` (
   `subscription_plan` enum('free','pro','enterprise') NOT NULL DEFAULT 'free',
   `max_active_jobs` int(11) NOT NULL DEFAULT 10,
   `can_view_cv` tinyint(1) NOT NULL DEFAULT 1,
-  `is_verified` tinyint(1) NOT NULL DEFAULT 1,
+  `is_verified` tinyint(1) NOT NULL DEFAULT 0,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -290,7 +306,7 @@ CREATE TABLE `jobs_companies` (
 --
 
 INSERT INTO `jobs_companies` (`id`, `name`, `industry`, `company_size`, `description`, `npwp`, `npwp_path`, `nib`, `nib_path`, `province_id`, `regency_id`, `district_id`, `village_id`, `detail_address`, `website`, `phone`, `logo_path`, `subscription_plan`, `max_active_jobs`, `can_view_cv`, `is_verified`, `created_at`, `updated_at`) VALUES
-(4, 'Jalur Tumbuh', 'teknologi industri', NULL, 'Human resources', '7377.3737.7373.7737', '/uploads/documents/npwp-company-4-1796031400522.jpeg', '3838839389288', '/uploads/documents/nib-company-4-1796031400523.jpeg', '31', '3174', '317407', '3174071001', 'Blok M Square Lt.6', 'https://www.jalurtumbuh.com/', '081234567890', '/uploads/logos/logo-company-4-1796028918390.jpeg', 'free', 10, 1, 1, '2026-11-30 08:51:35', '2026-12-01 02:24:20');
+(10, 'Jalur Tumbuh Talenta', 'Human Resource', NULL, NULL, '1111.1111.1111.1111', NULL, '1111111111111', NULL, '31', '3174', '317407', '3174071001', 'Blok M Square Lt.6', 'https://jalurtumbuh.com/', NULL, NULL, 'free', 10, 1, 1, '2026-12-08 07:35:21', '2026-12-08 07:51:21');
 
 -- --------------------------------------------------------
 
@@ -311,7 +327,7 @@ CREATE TABLE `jobs_company_members` (
 --
 
 INSERT INTO `jobs_company_members` (`id`, `user_id`, `company_id`, `member_role`, `created_at`) VALUES
-(4, 8, 4, 'owner', '2026-11-30 08:51:35');
+(10, 40, 10, 'owner', '2026-12-08 07:35:21');
 
 -- --------------------------------------------------------
 
@@ -373,8 +389,7 @@ CREATE TABLE `jobs_recruitments` (
 --
 
 INSERT INTO `jobs_recruitments` (`id`, `slug`, `company_id`, `category_id`, `employment_type_id`, `province_id`, `regency_id`, `district_id`, `village_id`, `title`, `detail_address`, `salary_min`, `salary_max`, `hide_salary`, `min_experience`, `description`, `requirements`, `opened_at`, `closed_at`, `status`, `created_by`, `created_at`, `updated_at`) VALUES
-(5, 'fullstack-91c4233d', 4, 1, 1, '31', '3174', '317407', '3174071001', 'Fullstack', 'Blok M Square Lt.6', 6000000, 10000000, 0, 'Minimal 1 Tahun', 'Mengelola website perusahaan', 'Memahami alur pembuatan website', '2026-11-30', '2027-01-09', 'open', 8, '2026-11-30 08:53:34', '2026-11-30 08:53:34'),
-(7, 'digital-marketing-adbbf6a3', 4, 3, 1, '31', '3174', '317407', '3174071001', 'Digital Marketing', 'Blok M Square Lt.6', 5000000, 6000000, 0, 'Minimal 1 Tahun', 'Mengelola sosial media dan marketing perusahaan', 'Memiliki pemahaman terhadap pemasaran dan multimedia', '2026-12-02', '2027-01-01', 'open', 8, '2026-12-02 03:00:19', '2026-12-02 03:00:19');
+(18, 'fullstack-developer-11367432', 10, 9, 1, '31', '3174', '317407', '3174071001', 'Fullstack Developer', 'Blok M Square Lt.6', 6000000, 10000000, 0, 'Minimal 1 Tahun', 'Membuat aplikasi fullstack baik dari sisi frontend, backend dan pengelolaan database', 'Memahami alur pembuatan website', '2026-12-08', '2027-01-07', 'open', 40, '2026-12-08 07:54:41', '2026-12-08 07:54:41');
 
 -- --------------------------------------------------------
 
@@ -392,12 +407,8 @@ CREATE TABLE `jobs_recruitment_benefits` (
 --
 
 INSERT INTO `jobs_recruitment_benefits` (`recruitment_id`, `benefit_id`) VALUES
-(5, 1),
-(5, 5),
-(5, 9),
-(5, 10),
-(7, 1),
-(7, 2);
+(18, 1),
+(18, 2);
 
 -- --------------------------------------------------------
 
@@ -92139,19 +92150,20 @@ CREATE TABLE `users` (
   `role` enum('candidate','company','admin','super_admin') NOT NULL DEFAULT 'candidate',
   `is_active` tinyint(1) NOT NULL DEFAULT 1,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `is_verified` tinyint(1) DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `name`, `email`, `password_hash`, `role`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 'Super Admin', 'superadmin@jalurtumbuh.id', '$2b$10$W3FTK9zkgQDzT7KwWDE8uubihNsMjH8tap5NTTok5/CLy7Nt14mEC', 'super_admin', 1, '2026-11-25 06:21:59', '2026-11-25 06:21:59'),
-(2, 'Admin Jalurtumbuh', 'admin@jalurtumbuh.id', '$2b$10$l3uST8VQoA8Zrr.jKAJAxez7vL9iQCs8ZmyEaVuHbGcvSJu6JwnSG', 'admin', 1, '2026-11-25 06:21:59', '2026-12-01 09:09:47'),
-(6, 'Kandidat', 'kandidat@gmail.com', '$2b$10$rZl8OuizQODJ/7KsxYXgheK1hmKpzlmjokA3zi0EP3rxxuu6ez1iW', 'candidate', 1, '2026-11-30 07:22:36', '2026-11-30 07:22:36'),
-(8, 'Perusahaan', 'perusahaan@gmail.com', '$2b$10$TWIjjUpDgFFQOE1iVjymP.MFhVarAnNS7JJSuX3U6WWbHXwat65By', 'company', 1, '2026-11-30 08:51:35', '2026-11-30 08:51:35'),
-(11, 'Admin Academy', 'adminacademy@jalurtumbuh.com', '$2b$10$NSEKIFcRhAJLwoY5EXP9DOsvfq75OCxMh.Bxr2Ia14nKSf5oMXW6y', 'admin', 1, '2026-12-04 09:20:22', '2026-12-04 09:20:22');
+INSERT INTO `users` (`id`, `name`, `email`, `password_hash`, `role`, `is_active`, `created_at`, `updated_at`, `is_verified`) VALUES
+(1, 'Super Admin', 'superadmin@jalurtumbuh.id', '$2b$10$W3FTK9zkgQDzT7KwWDE8uubihNsMjH8tap5NTTok5/CLy7Nt14mEC', 'super_admin', 1, '2026-11-25 06:21:59', '2026-12-08 03:49:08', 1),
+(2, 'Admin Jalurtumbuh', 'admin@jalurtumbuh.id', '$2b$10$l3uST8VQoA8Zrr.jKAJAxez7vL9iQCs8ZmyEaVuHbGcvSJu6JwnSG', 'admin', 1, '2026-11-25 06:21:59', '2026-12-08 03:49:08', 1),
+(11, 'Admin Academy', 'adminacademy@jalurtumbuh.com', '$2b$10$NSEKIFcRhAJLwoY5EXP9DOsvfq75OCxMh.Bxr2Ia14nKSf5oMXW6y', 'admin', 1, '2026-12-04 09:20:22', '2026-12-08 03:49:08', 1),
+(39, 'Ariska Indah', 'ariskasyafputri@gmail.com', '$2b$10$n/t.iV8qU8xNeMZhUCQ6VuV2mAPO1thFhMqPpMDSVGIedSuKAkdVO', 'candidate', 1, '2026-12-08 06:40:45', '2026-12-08 06:41:45', 1),
+(40, 'Jalur Tumbuh HR', 'ariskaindahsyafputri@gmail.com', '$2b$10$X8Cr/RPofQqV0oWjTGpAE.1RtkU6hVNmn06iikNGhPQdnaV7ROXeC', 'company', 1, '2026-12-08 07:35:21', '2026-12-08 07:43:19', 1);
 
 --
 -- Indexes for dumped tables
@@ -92163,6 +92175,15 @@ INSERT INTO `users` (`id`, `name`, `email`, `password_hash`, `role`, `is_active`
 ALTER TABLE `academy_registrations`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_reg_user` (`user_id`);
+
+--
+-- Indexes for table `email_verifications`
+--
+ALTER TABLE `email_verifications`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `token` (`token`),
+  ADD KEY `idx_token` (`token`),
+  ADD KEY `idx_email` (`email`);
 
 --
 -- Indexes for table `jobs_applications`
@@ -92282,7 +92303,8 @@ ALTER TABLE `jobs_reg_villages`
 --
 ALTER TABLE `users`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `email` (`email`);
+  ADD UNIQUE KEY `email` (`email`),
+  ADD UNIQUE KEY `unique_user_email` (`email`);
 
 --
 -- AUTO_INCREMENT for dumped tables
@@ -92292,13 +92314,19 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `academy_registrations`
 --
 ALTER TABLE `academy_registrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
+-- AUTO_INCREMENT for table `email_verifications`
+--
+ALTER TABLE `email_verifications`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=28;
 
 --
 -- AUTO_INCREMENT for table `jobs_applications`
 --
 ALTER TABLE `jobs_applications`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `jobs_benefits`
@@ -92316,7 +92344,7 @@ ALTER TABLE `jobs_candidate_experiences`
 -- AUTO_INCREMENT for table `jobs_candidate_profiles`
 --
 ALTER TABLE `jobs_candidate_profiles`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=30;
 
 --
 -- AUTO_INCREMENT for table `jobs_categories`
@@ -92328,13 +92356,13 @@ ALTER TABLE `jobs_categories`
 -- AUTO_INCREMENT for table `jobs_companies`
 --
 ALTER TABLE `jobs_companies`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT for table `jobs_company_members`
 --
 ALTER TABLE `jobs_company_members`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT for table `jobs_employment_types`
@@ -92346,13 +92374,13 @@ ALTER TABLE `jobs_employment_types`
 -- AUTO_INCREMENT for table `jobs_recruitments`
 --
 ALTER TABLE `jobs_recruitments`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
 
 --
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=42;
 
 --
 -- Constraints for dumped tables
